@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MONE · Dashboard</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1f7a3a">
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app">
+  <aside class="sidebar">
+    <div class="sidebar-brand brandrow">
+      <img src="logo.png" class="brandlogo" alt="MONE">
+      <div>
+        <div class="logo">MONE</div>
+        <div class="muted small">Mobilitat que acompanya</div>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="pill pill-green" id="verifyTag" style="display:none;">Pendiente verificación</div>
+      <div class="who" id="whoami">—</div>
+      <div class="muted small">Pilot València centre</div>
+    </div>
+
+    <nav class="nav">
+      <button class="navbtn active" id="navHome" onclick="moneNav('home')">
+        <span>Inicio</span>
+      </button>
+      <button class="navbtn" id="navNotif" onclick="moneNav('notifications')">
+        <span>Notificaciones</span>
+        <span class="badge" id="notifBadge" style="display:none;">0</span>
+      </button>
+      <button class="navbtn" id="navHelp" onclick="moneNav('help')">
+        <span>Cómo funciona</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-actions">
+      <button class="btn ghost" onclick="moneLogout()">Salir</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="h1">Panel</h1>
+        <div class="muted small" id="notifCountPill">0 sin leer</div>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <section id="home" style="display:block;">
+      <!-- ACOMPAÑADO -->
+      <div id="view-acompañado" style="display:none;">
+        <section class="card">
+          <div class="cardhead">
+            <div>
+              <h2 class="h2">Crear solicitud</h2>
+              <p class="muted small">Elige tipo, día y hora.</p>
+            </div>
+          </div>
+
+          <label class="label">Tipo de acompañamiento</label>
+          <select id="reqType" class="input">
+            <option value="Cita médica">Cita médica</option>
+            <option value="Gestión administrativa">Gestión administrativa</option>
+            <option value="Compra / recados">Compra / recados</option>
+            <option value="Paseo / movilidad activa">Paseo / movilidad activa</option>
+            <option value="Acompañamiento social">Acompañamiento social</option>
+          </select>
+
+          <div class="grid2">
+            <div>
+              <label class="label">Día</label>
+              <input id="reqDate" class="input" type="date" />
+            </div>
+            <div>
+              <label class="label">Hora</label>
+              <input id="reqTime" class="input" type="time" />
+            </div>
+          </div>
+
+          <label class="label">Notas (opcional)</label>
+          <input id="reqNotes" class="input" placeholder="Ej. necesito silla de ruedas / lugar exacto..." />
+
+          <div class="gap row">
+            <button class="btn primary" onclick="moneCreateRequest()">Crear solicitud</button>
+          </div>
+        </section>
+
+        <section class="card" style="margin-top:14px;">
+          <h2 class="h2">Mis solicitudes</h2>
+          <div class="list" id="myRequests"></div>
+        </section>
+      </div>
+
+      <!-- ACOMPAÑANTE -->
+      <div id="view-acompañante" style="display:none;">
+        <section class="card">
+          <h2 class="h2">Solicitudes disponibles (tu barrio)</h2>
+          <p class="muted small">Acepta una solicitud si estás disponible.</p>
+          <div class="list" id="availableRequests"></div>
+        </section>
+
+        <section class="card" style="margin-top:14px;">
+          <h2 class="h2">Mis acompañamientos</h2>
+          <div class="list" id="myAssignmentsActive"></div>
+        </section>
+      </div>
+
+      <!-- ADMIN -->
+      <div id="view-admin" style="display:none;">
+        <section class="card">
+          <h2 class="h2">Verificación de acompañantes</h2>
+          <p class="muted small">Solo verificados pueden aceptar solicitudes.</p>
+          <div class="list" id="adminUsers"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section id="notifications" style="display:none;">
+      <section class="card">
+        <div class="cardhead">
+          <div>
+            <h2 class="h2">Notificaciones</h2>
+            <p class="muted small">Centro de avisos dentro de la app.</p>
+          </div>
+          <div class="gap row">
+            <button class="btn ghost" onclick="moneMarkAllNotificationsRead()">Marcar todo leído</button>
+            <button class="btn danger" onclick="moneClearNotifications()">Vaciar</button>
+          </div>
+        </div>
+        <div class="list" id="notifList"></div>
+      </section>
+    </section>
+
+    <!-- HELP -->
+    <section id="help" style="display:none;">
+      <section class="card">
+        <h2 class="h2">Cómo funciona MONE</h2>
+        <ol class="steps">
+          <li>Te registras como acompañado o acompañante.</li>
+          <li>El acompañado crea una solicitud con día y hora.</li>
+          <li>Los acompañantes del mismo barrio la ven y pueden aceptarla.</li>
+          <li>El acompañante marca “finalizado” y el acompañado lo confirma.</li>
+          <li>Ambos valoran con estrellas y se genera confianza.</li>
+        </ol>
+      </section>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    window.addEventListener("load", () => {
+      moneBootDashboard();
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
+      }
+    });
+  </script>
+</body>
+</html>
